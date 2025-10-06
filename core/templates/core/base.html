@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Digital MDR Tracing</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    {% block head %}{% endblock %}
+    <style>
+      body { padding-top: 70px; }
+      .severity-High { background-color: #f8d7da; }
+      .severity-Medium { background-color: #fff3cd; }
+      .severity-Low { background-color: #d1e7dd; }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light fixed-top shadow-sm">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="{% url 'core:dashboard' %}">MDR Tracing</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item"><a class="nav-link" href="{% url 'core:dashboard' %}">Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'core:patients' %}">Patients</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'core:contacts' %}">Contacts</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'core:alerts' %}">Alerts <span id="alert-count" class="badge bg-danger">0</span></a></li>
+          </ul>
+          <ul class="navbar-nav">
+            {% if user.is_authenticated %}
+              <li class="nav-item"><span class="nav-link">Hi, {{ user.username }}</span></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'logout' %}">Logout</a></li>
+            {% else %}
+              <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Login</a></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container">
+      {% if messages %}
+        {% for m in messages %}
+          <div class="alert alert-{{ m.tags }}">{{ m }}</div>
+        {% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block scripts %}{% endblock %}
+
+    <script>
+    // Alert count auto refresh every 10s
+    function fetchAlertCount(){
+      $.get("{% url 'core:alerts' %}", function(data){
+        // This endpoint returns HTML. We'll instead request a simple JSON endpoint.
+      });
+    }
+    // We'll create a simple AJAX call to a light endpoint later if needed.
+    </script>
+  </body>
+</html>

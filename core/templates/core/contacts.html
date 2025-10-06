@@ -1,0 +1,23 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h3>Contacts</h3>
+  <a class="btn btn-success" href="{% url 'core:contact_add' %}">Add Contact</a>
+</div>
+
+<table class="table table-striped">
+  <thead><tr><th>Patient</th><th>Contact With</th><th>Date</th><th>Location</th></tr></thead>
+  <tbody>
+    {% for c in contacts %}
+      <tr>
+        <td>{{ c.patient.patient_id }} - {{ c.patient.name }}</td>
+        <td>{{ c.contact_patient.patient_id }} - {{ c.contact_patient.name }}</td>
+        <td>{{ c.contact_date|date:"Y-m-d H:i" }}</td>
+        <td>{{ c.location }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4">No contacts recorded.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
