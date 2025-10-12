@@ -1,19 +1,26 @@
 # core/forms.py
 from django import forms
-from .models import Patient, Contact
+from .models import Patient, ContactLog, TestResult, Ward
 
 class PatientForm(forms.ModelForm):
     class Meta:
         model = Patient
-        fields = ['patient_id','name','age','ward','admitted_on','mdr_status']
-        widgets = {
-            'admitted_on': forms.DateTimeInput(attrs={'type':'datetime-local'}),
-        }
+        fields = ['patient_id','name','age','ward','admitted_on','notes','mdr_positive']
+        widgets = {'admitted_on': forms.DateTimeInput(attrs={'type':'datetime-local'})}
 
-class ContactForm(forms.ModelForm):
+class ContactLogForm(forms.ModelForm):
     class Meta:
-        model = Contact
-        fields = ['patient','contact_patient','contact_date','location']
-        widgets = {
-            'contact_date': forms.DateTimeInput(attrs={'type':'datetime-local'}),
-        }
+        model = ContactLog
+        fields = ['patient','other_patient','staff','timestamp','location','duration_minutes']
+        widgets = {'timestamp': forms.DateTimeInput(attrs={'type':'datetime-local'})}
+
+class TestResultForm(forms.ModelForm):
+    class Meta:
+        model = TestResult
+        fields = ['patient','specimen','pathogen','result_positive','reported_on']
+        widgets = {'reported_on': forms.DateTimeInput(attrs={'type':'datetime-local'})}
+
+class WardForm(forms.ModelForm):
+    class Meta:
+        model = Ward
+        fields = ['name','floor']

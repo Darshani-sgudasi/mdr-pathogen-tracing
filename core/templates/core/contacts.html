@@ -1,23 +1,20 @@
 {% extends 'core/base.html' %}
 {% block content %}
-<div class="d-flex justify-content-between mb-3">
-  <h3>Contacts</h3>
-  <a class="btn btn-success" href="{% url 'core:contact_add' %}">Add Contact</a>
-</div>
-
-<table class="table table-striped">
-  <thead><tr><th>Patient</th><th>Contact With</th><th>Date</th><th>Location</th></tr></thead>
-  <tbody>
-    {% for c in contacts %}
-      <tr>
-        <td>{{ c.patient.patient_id }} - {{ c.patient.name }}</td>
-        <td>{{ c.contact_patient.patient_id }} - {{ c.contact_patient.name }}</td>
-        <td>{{ c.contact_date|date:"Y-m-d H:i" }}</td>
-        <td>{{ c.location }}</td>
-      </tr>
-    {% empty %}
-      <tr><td colspan="4">No contacts recorded.</td></tr>
-    {% endfor %}
-  </tbody>
+<h3>Contacts</h3>
+<a class="btn btn-success" href="{% url 'core:contact_add' %}">Add Contact</a>
+<table class="table mt-3">
+<thead><tr><th>Time</th><th>Patient</th><th>Other</th><th>Staff</th><th>Location</th><th>Duration</th></tr></thead>
+<tbody>
+{% for c in contacts %}
+<tr>
+  <td>{{ c.timestamp|date:"Y-m-d H:i" }}</td>
+  <td>{{ c.patient.patient_id }} - {{ c.patient.name }}</td>
+  <td>{% if c.other_patient %}{{ c.other_patient.patient_id }} - {{ c.other_patient.name }}{% endif %}</td>
+  <td>{% if c.staff %}{{ c.staff.staff_id }} - {{ c.staff.user.username }}{% endif %}</td>
+  <td>{{ c.location }}</td>
+  <td>{{ c.duration_minutes }}</td>
+</tr>
+{% empty %}<tr><td colspan="6">No contacts</td></tr>{% endfor %}
+</tbody>
 </table>
 {% endblock %}

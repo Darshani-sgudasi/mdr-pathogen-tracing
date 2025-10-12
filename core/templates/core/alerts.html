@@ -2,44 +2,25 @@
 {% block content %}
 <h3>Alerts</h3>
 <table class="table">
-  <thead><tr><th>Time</th><th>Patient</th><th>Message</th><th>Severity</th><th>Ack</th></tr></thead>
-  <tbody>
-    {% for a in alerts %}
-    <tr class="severity-{{ a.severity }}">
-      <td>{{ a.timestamp|date:"Y-m-d H:i" }}</td>
-      <td>{{ a.patient.patient_id }} - {{ a.patient.name }}</td>
-      <td>{{ a.message }}</td>
-      <td>{{ a.severity }}</td>
-      <td>
-        {% if not a.acknowledged %}
-          <button class="btn btn-sm btn-outline-success ack-btn" data-id="{{ a.id }}">Acknowledge</button>
-        {% else %}
-          <span class="badge bg-secondary">Acknowledged</span>
-        {% endif %}
-      </td>
-    </tr>
-    {% empty %}
-      <tr><td colspan="5">No alerts.</td></tr>
-    {% endfor %}
-  </tbody>
+<thead><tr><th>Time</th><th>Patient</th><th>Message</th><th>Severity</th><th>Ack</th></tr></thead>
+<tbody>
+{% for a in alerts %}
+<tr class="severity-{{ a.severity }}">
+  <td>{{ a.created_on|date:"Y-m-d H:i" }}</td>
+  <td>{{ a.patient.patient_id }} - {{ a.patient.name }}</td>
+  <td>{{ a.message }}</td>
+  <td>{{ a.severity }}</td>
+  <td>
+    {% if not a.acknowledged %}
+      <form method="post" action="{% url 'core:ack_alert' a.pk %}" style="display:inline-block;">{% csrf_token %}
+        <button class="btn btn-sm btn-outline-success">Acknowledge</button>
+      </form>
+    {% else %}
+      <span class="badge bg-secondary">Acknowledged</span>
+    {% endif %}
+  </td>
+</tr>
+{% empty %}<tr><td colspan="5">No alerts</td></tr>{% endfor %}
+</tbody>
 </table>
-{% endblock %}
-
-{% block scripts %}
-<script>
-$(function(){
-  $('.ack-btn').click(function(){
-    const btn = $(this);
-    const id = btn.data('id');
-    btn.prop('disabled', true);
-    $.post("{% url 'core:ack_alert' 0 %}".replace('/0/','/'+id+'/' ), {csrfmiddlewaretoken: '{{ csrf_token }}'}, function(resp){
-      if(resp.status === 'ok'){
-        btn.closest('tr').find('td:last').html('<span class="badge bg-secondary">Acknowledged</span>');
-      } else {
-        alert('Error');
-      }
-    });
-  });
-});
-</script>
 {% endblock %}

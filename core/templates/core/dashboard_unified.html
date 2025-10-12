@@ -1,0 +1,38 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<div class="row">
+  <div class="col-md-3"><div class="card p-3"><h6>Total Patients</h6><h3>{{ total }}</h3></div></div>
+  <div class="col-md-3"><div class="card p-3"><h6>MDR Positive</h6><h3>{{ mdr }}</h3></div></div>
+  <div class="col-md-3"><div class="card p-3"><h6>Active Alerts</h6><h3>{{ alerts }}</h3></div></div>
+</div>
+<hr>
+<div class="row mt-4">
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h6>MDR Cases by Ward</h6>
+      <canvas id="wardChart"></canvas>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h6>Alert Severity Distribution</h6>
+      <canvas id="severityChart"></canvas>
+    </div>
+  </div>
+</div>
+<div class="mt-3">
+  <a class="btn btn-secondary" href="{% url 'core:generate_report' %}">Download Today's Report</a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const wardLabels = {{ ward_labels|safe }};
+  const wardValues = {{ ward_values|safe }};
+  const severityValues = {{ severity_values|safe }};
+  const wCtx = document.getElementById('wardChart').getContext('2d');
+  new Chart(wCtx, { type: 'bar', data: { labels: wardLabels, datasets: [{ label: 'MDR cases', data: wardValues }] }, options: { scales: { y: { beginAtZero: true } } }});
+  const sCtx = document.getElementById('severityChart').getContext('2d');
+  new Chart(sCtx, { type: 'pie', data: { labels: ['High','Medium','Low'], datasets: [{ data: severityValues }] }});
+</script>
+{% endblock %}

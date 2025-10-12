@@ -1,24 +1,33 @@
-from django.contrib import admin
-
-# Register your models here.
 # core/admin.py
-# from django.contrib import admin
-from .models import Patient, Contact, Alert
+from django.contrib import admin
+from .models import Ward, Patient, Staff, ContactLog, TestResult, ExposureChain, Alert
+
+admin.site.register(Ward)
 
 @admin.register(Patient)
 class PatientAdmin(admin.ModelAdmin):
-    list_display = ('patient_id','name','age','ward','mdr_status','admitted_on')
-    list_filter = ('ward','mdr_status')
+    list_display = ('patient_id','name','ward','mdr_positive','admitted_on')
+    list_filter = ('ward','mdr_positive')
     search_fields = ('patient_id','name')
 
-@admin.register(Contact)
-class ContactAdmin(admin.ModelAdmin):
-    list_display = ('patient','contact_patient','contact_date','location')
+@admin.register(Staff)
+class StaffAdmin(admin.ModelAdmin):
+    list_display = ('staff_id','user','role','assigned_ward')
+    search_fields = ('staff_id','user__username')
+
+@admin.register(ContactLog)
+class ContactLogAdmin(admin.ModelAdmin):
+    list_display = ('timestamp','patient','other_patient','staff','location','duration_minutes')
     list_filter = ('location',)
-    search_fields = ('patient__patient_id','contact_patient__patient_id')
+
+@admin.register(TestResult)
+class TestResultAdmin(admin.ModelAdmin):
+    list_display = ('patient','pathogen','result_positive','reported_on','uploaded_by')
+    list_filter = ('pathogen','result_positive')
+
+admin.site.register(ExposureChain)
 
 @admin.register(Alert)
 class AlertAdmin(admin.ModelAdmin):
-    list_display = ('patient','severity','timestamp','acknowledged')
-    list_filter = ('severity','acknowledged')
-    search_fields = ('patient__patient_id','message')
+    list_display = ('patient','severity','created_on','acknowledged','notified')
+    list_filter = ('severity','acknowledged','notified')
